@@ -46,7 +46,11 @@ class CommandCommand extends Command
                 'command' => $command,
             ]);
 
-            return collect($this->forge->commands($organization, $server->id, $siteId)->lazy())->first();
+            // The list is oldest first by default, so ask for the newest.
+            return collect($this->forge->commands($organization, $server->id, $siteId, [
+                'sort' => '-created_at',
+                'page[size]' => 1,
+            ])->lazy())->first();
         }, 'Queuing command');
 
         $command = spin(function () use ($organization, $server, $siteId, $command) {
