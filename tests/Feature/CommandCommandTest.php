@@ -1,5 +1,7 @@
 <?php
 
+use Laravel\Forge\CursorPaginator;
+use Laravel\Forge\Forge;
 use Laravel\Forge\Resources\Command;
 use Laravel\Forge\Resources\Server;
 use Laravel\Forge\Resources\Site;
@@ -113,9 +115,15 @@ it('shows the output of the command it just ran, not an older one', function () 
         new Command(['id' => 2, 'command' => 'php -v', 'status' => 'running']),
     ]));
 
-    $this->client->shouldReceive('commands')->with('personal', 1, 1, ['sort' => '-created_at', 'page[size]' => 1])->andReturn(fakePaginator([
-        new Command(['id' => 2, 'command' => 'php -v', 'status' => 'running']),
-    ]));
+    // There are more pages, but only the first one should be fetched.
+    $this->client->shouldReceive('commands')->with('personal', 1, 1, ['sort' => '-created_at', 'page[size]' => 1])->andReturn(new CursorPaginator(
+        items: [new Command(['id' => 2, 'command' => 'php -v', 'status' => 'running'])],
+        nextCursor: 'next',
+        perPage: 1,
+        forge: Mockery::mock(Forge::class),
+        uri: 'orgs/personal/servers/1/sites/1/commands',
+        class: Command::class,
+    ));
 
     $this->client->shouldReceive('command')->with('personal', 1, 1, 2)->once()->andReturn(
         new Command(['id' => 2, 'command' => 'php -v', 'status' => 'finished']),
