@@ -159,7 +159,7 @@ it('displays tail errors', function () {
     $this->remote->shouldReceive('tail')
         ->once()
         ->with('/home/forge/.forge/daemon-1.log', Mockery::type(Closure::class), ['-f'])
-        ->andReturn(1);
+        ->andReturn([1, []]);
 
     $this->artisan('background-process:logs', ['--follow' => true])
         ->expectsSearch(
